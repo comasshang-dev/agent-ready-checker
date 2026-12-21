@@ -3,5 +3,7 @@
 > Zero-API browser utility to verify AI crawler access, raw HTML SSR readiness, native HTML tables, and Agent-friendly Markdown payload size.
 
 ## Key Files
-- [Checker App](https://comasshang-dev.github.io/comas-agent-ready-checker/): Interactive bilingual (ZH/EN) client-side checker.
-- [Markdown Mirror](/index.md): Lightweight plain-text documentation for autonomous AI Agents.
+- [Official Website](https://comasai.com/): 30-second free AI search visibility audit & transparent services by COMAS Global Growth.
+- [Hotel OTA Commission Calculator](https://comasai.com/tools/hotel-ota/): Direct-booking vs OTA commission calculator for boutique hotels & lodges.
+- [Checker App](https://comasshang-dev.github.io/agent-ready-checker/): Interactive bilingual (ZH/EN) client-side checker.
+- [Markdown Mirror](https://comasshang-dev.github.io/agent-ready-checker/index.md): Lightweight plain-text documentation for autonomous AI Agents.
