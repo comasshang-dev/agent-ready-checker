@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Crawler & Agent-Ready 10s Checker | COMAS Global Growth</title>
+  <meta name="description" content="Zero-API browser utility to check if your site blocks OAI-SearchBot/PerplexityBot, renders an empty JS SPA shell, or exceeds Agent-friendly HTML size." />
+  <style>
+    :root { --bg:#F7F8FA; --ink:#111827; --muted:#4B5563; --accent:#0F4C81; --ok:#157347; --bad:#C23B2B; --warn:#B45309; --line:#E2E8F0; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+    main { width: 100%; max-width: 780px; margin: 0 auto; padding: 36px 20px 64px; overflow-wrap: anywhere; word-break: break-word; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; }
+    .brand { font-size:13px; font-weight:700; letter-spacing:0.04em; color:var(--muted); text-transform:uppercase; }
+    .langbtn { background:transparent; border:1px solid var(--line); border-radius:6px; padding:6px 12px; font-size:13px; font-weight:600; color:var(--ink); cursor:pointer; flex-shrink:0; }
+    .langbtn:hover { background:#EAECEF; }
+    h1 { font-size: clamp(22px, 4.5vw, 36px); line-height:1.22; margin: 0 0 12px; letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); margin: 0 0 26px; font-size: 16px; }
+    label { display:block; font-weight: 600; margin: 20px 0 6px; font-size: 14px; }
+    textarea { display:block; width:100%; max-width:100%; min-height: 112px; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; font: 13px/1.5 ui-monospace, Consolas, monospace; color:var(--ink); resize:vertical; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+    .primary { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:12px 24px; font-size:15px; font-weight:600; cursor:pointer; }
+    .secondary { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:12px 18px; font-size:14px; font-weight:600; cursor:pointer; }
+    .primary:hover { opacity:0.92; }
+    .secondary:hover { background:#F1F5F9; }
+    #out { margin-top: 34px; display:none; }
+    .score { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height:1.1; margin-bottom: 6px; }
+    .row { padding: 14px 0; border-top: 1px solid var(--line); display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+    .row-main { flex:1 1 260px; font-size:14px; }
+    .badge { font-weight:700; font-size:13px; white-space:nowrap; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .meta { margin-top: 40px; font-size: 13px; color: var(--muted); }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; background:#E9EEF4; padding:1px 5px; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <div class="brand">COMAS Global Growth</div>
+      <button id="langToggle" class="langbtn" type="button">EN</button>
+    </div>
+
+    <h1 id="tTitle">AI 爬虫与 Agent-Ready 10 秒自检器</h1>
+    <p class="lead" id="tLead">纯浏览器本地运行，不上传源码、不调付费接口：粘贴官网的 <code>robots.txt</code> 和原始 HTML，立刻排查是否误拦 <code>OAI-SearchBot</code>、是否为 JS 空白壳、以及是否易被 AI Agent 截断。</p>
+
+    <label for="robots" id="tLabelRobots">1. 粘贴网站的 robots.txt（留空可跳过爬虫封禁项）</label>
+    <textarea id="robots" placeholder="User-agent: *&#10;Allow: /"></textarea>
+
+    <label for="html" id="tLabelHtml">2. 粘贴首页或核心文章页原始 HTML（右键“查看网页源代码”）</label>
+    <textarea id="html" placeholder="<!doctype html><html><head><title>...</title></head><body>...</body></html>"></textarea>
+
+    <div class="actions">
+      <button id="runBtn" class="primary" type="button">立即体检</button>
+      <button id="sampleBtn" class="secondary" type="button">填入典型故障样本</button>
+    </div>
+
+    <section id="out" aria-live="polite">
+      <div class="score" id="scoreVal">--</div>
+      <div id="summary" style="margin-bottom:16px;font-weight:600;font-size:15px;"></div>
+      <div id="checks"></div>
+    </section>
+
+    <p class="meta" id="tMeta">由 <strong>科马斯全球增长（COMAS Global Growth）</strong> 开源维护｜灵感源自 2026-12 Google Cloud AI Content Optimizer 与 Ahrefs OAI-SearchBot 实证｜说明：<code>llms.txt</code> 与 <code>.md</code> 镜像专供外部 AI Agent 防截断，Google Search 官方已明确其搜索及 AI Overviews 本身不使用 <code>llms.txt</code>。</p>
+  </main>
+
+  <script>
+    (function () {
+      const AI_BOTS = ["OAI-SearchBot", "GPTBot", "PerplexityBot", "ClaudeBot", "Claude-SearchBot", "Baiduspider", "Bytespider"];
+      let lang = "zh";
+      const I18N = {
+        zh: {
+          toggle: "EN",
+          title: "AI 爬虫与 Agent-Ready 10 秒自检器",
+          lead: "纯浏览器本地运行，不上传源码、不调付费接口：粘贴官网的 robots.txt 和原始 HTML，立刻排查是否误拦 OAI-SearchBot、是否为 JS 空白壳、以及是否易被 AI Agent 截断。",
+          lRobots: "1. 粘贴网站的 robots.txt（留空可跳过爬虫封禁项）",
+          lHtml: "2. 粘贴首页或核心文章页原始 HTML（右键“查看网页源代码”）",
+          run: "立即体检",
+          sample: "填入典型故障样本",
+          meta: "由 科马斯全球增长（COMAS Global Growth）开源维护｜灵感源自 2026-12 Google Cloud AI Content Optimizer 与 Ahrefs OAI-SearchBot 实证｜说明：llms.txt 与 .md 镜像专供外部 AI Agent 防截断，Google Search 官方已明确其搜索及 AI Overviews 本身不使用 llms.txt。",
+          pass: "PASS", fix: "需修复",
+          rBot: "AI 与搜索爬虫放行", rBotOk: "未发现全站封禁", rBotSkip: "未粘贴 robots.txt，建议补充核验",
+          rBotBad: "被 Disallow: / 拦截：",
+          rSpa: "纯 HTML 正文直出（防 JS 空壳）",
+          rSpaBad: "疑似客户端 SPA 空白壳，仅可读 ", rSpaOk: "可读纯文本约 ", chars: " 字符",
+          rTitle: "标题标签", rTitleOk: "已存在非空 <title>", rTitleBad: "缺少非空 <title>",
+          rTable: "原生 HTML 对比表", rTableOk: "检测到 <table> 结构，便于 AI 提取量化对比", rTableBad: "未检测到 <table>，核心参数与对比建议用原生表格",
+          rSize: "Agent 抓取体积（HTML vs 预估 Markdown）",
+          rSizeBad: "，体积偏大易被截断",
+          rEmpty: "HTML 检测", rEmptyBad: "请粘贴原始网页源代码后重测",
+          sGood: "基础良好，可进一步为支柱页提供 2KB /page.md 镜像服务外部 AI Agent。",
+          sMid: "存在关键可读性漏点，AI 搜索与采购 Agent 可能漏读核心内容。",
+          sLow: "高危不可见：优先放行 AI 爬虫并补齐 SSR 纯 HTML 正文直出。"
+        },
+        en: {
+          toggle: "中文",
+          title: "AI Crawler & Agent-Ready 10s Checker",
+          lead: "100% client-side, zero uploads, zero paid APIs. Paste your robots.txt and raw HTML to detect OAI-SearchBot blocks, empty JS SPA shells, and Agent-truncation bloat.",
+          lRobots: "1. Paste robots.txt (optional)",
+          lHtml: "2. Paste raw page HTML (View Page Source)",
+          run: "Run Audit",
+          sample: "Load Failing Sample",
+          meta: "Maintained by COMAS Global Growth | Inspired by Dec 2026 Google Cloud AI Content Optimizer & Ahrefs OAI-SearchBot data | Note: llms.txt & .md mirrors serve external AI Agents; Google Search explicitly states it does not use llms.txt for Search or AI Overviews.",
+          pass: "PASS", fix: "FIX",
+          rBot: "AI & Search Bot Access", rBotOk: "No blanket Disallow: / detected", rBotSkip: "robots.txt empty — paste to check blocks",
+          rBotBad: "Blocked by Disallow: /: ",
+          rSpa: "Raw HTML Content (Anti-SPA Blank Shell)",
+          rSpaBad: "Likely empty client-side SPA shell, only ", rSpaOk: "Readable plain text: ~", chars: " chars",
+          rTitle: "Title Tag", rTitleOk: "Non-empty <title> found", rTitleBad: "Missing non-empty <title>",
+          rTable: "Native HTML Tables", rTableOk: "<table> detected for clean data extraction", rTableBad: "No <table> found; use native tables for comparisons",
+          rSize: "Agent Payload (HTML vs Est. Markdown)",
+          rSizeBad: " — bulky HTML risks truncation",
+          rEmpty: "HTML Check", rEmptyBad: "Paste raw HTML source to run audit",
+          sGood: "Solid baseline. Consider adding ~2KB /page.md mirrors for autonomous AI Agents.",
+          sMid: "Key crawlability gaps found. AI search and buyer Agents may miss core facts.",
+          sLow: "High risk: unblock AI search bots and serve SSR plain HTML first."
+        }
+      };
+
+      function applyLang() {
+        const t = I18N[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.getElementById("langToggle").textContent = t.toggle;
+        document.getElementById("tTitle").textContent = t.title;
+        document.getElementById("tLead").textContent = t.lead;
+        document.getElementById("tLabelRobots").textContent = t.lRobots;
+        document.getElementById("tLabelHtml").textContent = t.lHtml;
+        document.getElementById("runBtn").textContent = t.run;
+        document.getElementById("sampleBtn").textContent = t.sample;
+        document.getElementById("tMeta").textContent = t.meta;
+        if (document.getElementById("out").style.display === "block") runAudit();
+      }
+
+      function parseBlockedBots(robotsText) {
+        const lines = String(robotsText || "").split(/\r?\n/);
+        let agents = [];
+        let seenRule = false;
+        const blocks = [];
+        for (const raw of lines) {
+          const ln = raw.replace(/#.*$/, "").trim();
+          if (!ln) continue;
+          const mA = ln.match(/^user-agent\s*:\s*(.+)$/i);
+          if (mA) {
+            if (seenRule && agents.length) {
+              blocks.push({ agents: agents.slice(), disallowAll: false });
+              agents = []; seenRule = false;
+            }
+            agents.push(mA[1].trim().toLowerCase());
+            continue;
+          }
+          const mD = ln.match(/^disallow\s*:\s*(.*)$/i);
+          if (mD && agents.length) {
+            seenRule = true;
+            if (mD[1].trim() === "/") blocks.push({ agents: agents.slice(), disallowAll: true });
+          }
+        }
+        const wildBlocked = blocks.some(b => b.disallowAll && b.agents.includes("*"));
+        const blocked = [];
+        for (const bot of AI_BOTS) {
+          const bl = bot.toLowerCase();
+          const explicitlyBlocked = blocks.some(b => b.disallowAll && b.agents.includes(bl));
+          const explicitlyAllowed = !explicitlyBlocked && lines.some(l => new RegExp("user-agent\\s*:\\s*" + bot, "i").test(l));
+          if (explicitlyBlocked || (wildBlocked && !explicitlyAllowed)) blocked.push(bot);
+        }
+        return blocked;
+      }
+
+      function stripTags(html) {
+        return String(html || "")
+          .replace(/<script[\s\S]*?<\/script>/gi, " ")
+          .replace(/<style[\s\S]*?<\/style>/gi, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function addRow(parent, label, detail, ok) {
+        const t = I18N[lang];
+        const div = document.createElement("div"); div.className = "row";
+        const left = document.createElement("div"); left.className = "row-main";
+        const strong = document.createElement("strong"); strong.textContent = label + ": ";
+        const span = document.createElement("span"); span.textContent = detail;
+        left.appendChild(strong); left.appendChild(span);
+        const badge = document.createElement("div"); badge.className = "badge " + (ok ? "ok" : "bad");
+        badge.textContent = ok ? t.pass : t.fix;
+        div.appendChild(left); div.appendChild(badge);
+        parent.appendChild(div);
+      }
+
+      function runAudit() {
+        const t = I18N[lang];
+        const robots = document.getElementById("robots").value;
+        const html = document.getElementById("html").value;
+        const out = document.getElementById("out");
+        const checksEl = document.getElementById("checks");
+        checksEl.textContent = "";
+        out.style.display = "block";
+
+        let score = 100;
+        if (robots.trim()) {
+          const blocked = parseBlockedBots(robots);
+          const ok = blocked.length === 0;
+          if (!ok) score -= Math.min(40, blocked.length * 10);
+          addRow(checksEl, t.rBot, ok ? t.rBotOk : t.rBotBad + blocked.join(", "), ok);
+        } else {
+          addRow(checksEl, t.rBot, t.rBotSkip, true);
+        }
+
+        if (html.trim()) {
+          const htmlBytes = new Blob([html]).size;
+          const visibleText = stripTags(html);
+          const isSpaShell = visibleText.length < 180 && /id=["'](root|app|__next)["']/i.test(html);
+          if (isSpaShell) score -= 35;
+          addRow(checksEl, t.rSpa, (isSpaShell ? t.rSpaBad : t.rSpaOk) + visibleText.length + t.chars, !isSpaShell);
+
+          const hasTitle = /<title[^>]*>[\s\S]*?\S[\s\S]*?<\/title>/i.test(html);
+          if (!hasTitle) score -= 10;
+          addRow(checksEl, t.rTitle, hasTitle ? t.rTitleOk : t.rTitleBad, hasTitle);
+
+          const hasTable = /<table[\s>]/i.test(html);
+          addRow(checksEl, t.rTable, hasTable ? t.rTableOk : t.rTableBad, hasTable);
+
+          const kb = (htmlBytes / 1024).toFixed(1);
+          const mdEstKb = Math.max(0.5, (visibleText.length * 1.1) / 1024).toFixed(1);
+          const compactOk = htmlBytes <= 80 * 1024;
+          if (!compactOk) score -= 15;
+          addRow(checksEl, t.rSize, "HTML " + kb + " KB / Est. Markdown ~" + mdEstKb + " KB" + (compactOk ? "" : t.rSizeBad), compactOk);
+        } else {
+          addRow(checksEl, t.rEmpty, t.rEmptyBad, false);
+          score = 0;
+        }
+
+        score = Math.max(0, Math.min(100, score));
+        const sv = document.getElementById("scoreVal");
+        sv.textContent = score + " / 100";
+        sv.style.color = score >= 80 ? "#157347" : (score >= 60 ? "#B45309" : "#C23B2B");
+        document.getElementById("summary").textContent = score >= 80 ? t.sGood : (score >= 60 ? t.sMid : t.sLow);
+      }
+
+      document.getElementById("langToggle").addEventListener("click", function () {
+        lang = lang === "zh" ? "en" : "zh";
+        applyLang();
+      });
+      document.getElementById("runBtn").addEventListener("click", runAudit);
+      document.getElementById("sampleBtn").addEventListener("click", function () {
+        document.getElementById("robots").value = "User-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: *\nAllow: /";
+        document.getElementById("html").value = "<!doctype html><html><head><title></title></head><body><div id=\"app\"></div><scr" + "ipt src=\"/bundle.js\"></scr" + "ipt></body></html>";
+        runAudit();
+      });
+    })();
+  </script>
+</body>
+</html>
