@@ -1,0 +1,7 @@
+# AI Crawler & Agent-Ready 10s Checker (COMAS Global Growth)
+
+> Zero-API browser utility to verify AI crawler access, raw HTML SSR readiness, native HTML tables, and Agent-friendly Markdown payload size.
+
+## Key Files
+- [Checker App](https://comasshang-dev.github.io/comas-agent-ready-checker/): Interactive bilingual (ZH/EN) client-side checker.
+- [Markdown Mirror](/index.md): Lightweight plain-text documentation for autonomous AI Agents.
