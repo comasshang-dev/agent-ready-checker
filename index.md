@@ -1,6 +1,6 @@
 # AI Crawler & Agent-Ready 10-Second Checker
 
-Maintained by **COMAS Global Growth**.
+Maintained by **COMAS Global Growth** — Official Website: [https://comasai.com/](https://comasai.com/) | Hotel OTA Commission Calculator: [https://comasai.com/tools/hotel-ota/](https://comasai.com/tools/hotel-ota/).
 
 - **Privacy**: 100% browser-only execution. No HTML or `robots.txt` data is uploaded to any server.
 - **Checks Performed**:
